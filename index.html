@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Avaliação de Imóvel — Imovit</title>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --creme: #F5F0E8;
@@ -613,26 +614,29 @@ Diante desse contexto, chegou-se ao valor de R$ 10.200,00 (dez mil e duzentos re
   document.getElementById('badgeVenda').classList.add('active');
 
   // Função de download PDF
-  function downloadPDF() {
-    const element = document.querySelector('.document-a4');
+  async function downloadPDF() {
     const title = document.getElementById('titleInput').value || 'Avaliacao_Imovel';
-    
+
     // Remove espaços e caracteres especiais do nome do arquivo
     const fileName = `Avaliacao_${title.replace(/\s+/g, '_').replace(/[^\w-]/g, '')}_${new Date().toLocaleDateString('pt-BR').replace(/\//g, '')}.pdf`;
-    
-    const opt = {
-      margin: 0,
-      filename: fileName,
-      image: { type: 'jpeg', quality: 0.98 },
-      html2canvas: { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' },
-      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-      pagebreak: { mode: ['css'] }
-    };
-    
-    // Criar cópia do elemento para não afetar a visualização
-    const clone = element.cloneNode(true);
-    
-    html2pdf().set(opt).from(clone).save();
+
+    const canvasOpts = { scale: 2, useCORS: true, allowTaint: true, backgroundColor: '#ffffff' };
+
+    // Captura cada página separadamente para evitar os bugs de
+    // paginação automática do html2pdf com layouts flex/absolute
+    const canvas1 = await html2canvas(document.querySelector('.doc-page-1'), canvasOpts);
+    const canvas2 = await html2canvas(document.querySelector('.doc-page-2'), canvasOpts);
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+
+    pdf.addImage(canvas1.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, pageWidth, pageHeight);
+    pdf.addPage();
+    pdf.addImage(canvas2.toDataURL('image/jpeg', 0.98), 'JPEG', 0, 0, pageWidth, pageHeight);
+
+    pdf.save(fileName);
   }
 </script>
 
