@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avaliação de Imóvel — Imovit</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,300;0,400;1,300;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --creme: #F5F0E8;
+      --champagne: #EDE7D9;
+      --grafite: #2D2D2D;
+      --grafite-mid: #444444;
+      --grafite-soft: #888888;
+      --coral: #E8593C;
+      --branco: #FFFFFF;
+      
+      --font-serif: 'Noto Serif Display', Georgia, serif;
+      --font-sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: var(--font-sans);
+      background: #f5f5f5;
+      color: var(--grafite);
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      padding: 32px;
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* PAINEL DE CONTROLE */
+    .control-panel {
+      background: var(--branco);
+      border-radius: 8px;
+      padding: 32px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      height: fit-content;
+      position: sticky;
+      top: 32px;
+    }
+
+    .control-panel h2 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      margin-bottom: 24px;
+      color: var(--grafite);
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--coral);
+      margin-bottom: 8px;
+    }
+
+    .form-group input[type="text"],
+    .form-group input[type="number"],
+    .form-group textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--champagne);
+      border-radius: 4px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--grafite);
+      resize: vertical;
+    }
+
+    .form-group input[type="text"]:focus,
+    .form-group input[type="number"]:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--coral);
+      box-shadow: 0 0 0 3px rgba(232, 89, 60, 0.1);
+    }
+
+    .form-group textarea {
+      min-height: 120px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .form-group input[type="file"] {
+      font-size: 13px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+
+    .checkbox-item label {
+      margin: 0;
+      text-transform: uppercase;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 32px;
+    }
+
+    .btn-primary, .btn-secondary {
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--coral);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #b93a18;
+    }
+
+    .btn-secondary {
+      background: var(--champagne);
+      color: var(--grafite);
+      border: 1px solid var(--grafite);
+    }
+
+    .btn-secondary:hover {
+      background: var(--creme);
+    }
+
+    /* VISUALIZAÇÃO A4 */
+    .preview-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .document-a4 {
+      width: 210mm;
+      height: 297mm;
+      background: var(--branco);
+      box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* PÁGINA 1 - Hero */
+    .doc-page-1 {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: var(--creme);
+    }
+
+    .doc-hero-image {
+      flex: 1;
+      background-size: cover;
+      background-position: center;
+      width: 100%;
+      min-height: 300px;
+    }
+
+    .doc-hero-content {
+      padding: 32px;
+      background: var(--branco);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .doc-title-group h3 {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 400;
+      color: var(--grafite);
+      margin-bottom: 4px;
+    }
+
+    .doc-title-group h1 {
+      font-family: var(--font-serif);
+      font-size: 40px;
+      font-weight: 400;
+      color: var(--grafite);
+      line-height: 1.1;
+      margin-bottom: 24px;
+    }
+
+    .doc-type-badge {
+      display: flex;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .doc-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--grafite);
+      padding: 6px 12px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 500;
+    }
+
+    .doc-badge.active {
+      background: var(--grafite);
+      color: var(--branco);
+    }
+
+    .doc-logo {
+      text-align: center;
+      padding: 16px;
+      background: var(--creme);
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--grafite);
+      letter-spacing: -0.02em;
+    }
+
+    /* PÁGINA 2 - Conteúdo */
+    .doc-page-2 {
+      flex: 1;
+      padding: 32px;
+      overflow-y: auto;
+      background: var(--branco);
+      font-size: 13px;
+      line-height: 1.8;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .doc-header {
+      margin-bottom: 24px;
+    }
+
+    .doc-header h2 {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 400;
+      color: var(--grafite);
+      margin-bottom: 8px;
+    }
+
+    .doc-info-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .doc-info-block {
+      border-bottom: 1px solid var(--champagne);
+      padding-bottom: 12px;
+    }
+
+    .doc-info-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--grafite-soft);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .doc-info-value {
+      font-size: 15px;
+      color: var(--grafite);
+      font-weight: 500;
+    }
+
+    .doc-price {
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--grafite);
+      margin-bottom: 4px;
+    }
+
+    .doc-content {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 16px;
+      color: var(--grafite);
+    }
+
+    .doc-content p {
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    .doc-footer {
+      border-top: 1px solid var(--champagne);
+      padding-top: 12px;
+      font-size: 11px;
+    }
+
+    .doc-footer-date {
+      color: var(--grafite-soft);
+      margin-bottom: 8px;
+    }
+
+    .doc-footer-signature {
+      font-weight: 600;
+      color: var(--grafite);
+      margin-bottom: 2px;
+    }
+
+    .doc-footer-title {
+      color: var(--grafite-soft);
+      font-size: 10px;
+    }
+
+    @media print {
+      body { background: white; }
+      .control-panel { display: none; }
+      .container { display: flex; padding: 0; }
+      .document-a4 { box-shadow: none; width: 100%; height: auto; }
+      .document-a4 { page-break-after: always; }
+    }
+
+    @media (max-width: 1200px) {
+      .container { grid-template-columns: 1fr; }
+      .control-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- PAINEL DE CONTROLE -->
+  <div class="control-panel">
+    <h2>Editar Avaliação</h2>
+
+    <div class="form-group">
+      <label>Foto Principal</label>
+      <input type="file" id="fotoInput" accept="image/*">
+      <small style="color: var(--grafite-soft); display: block; margin-top: 4px;">Arraste uma imagem ou clique para selecionar</small>
+    </div>
+
+    <div class="form-group">
+      <label>Título (ex: Casa Colinas de Santander)</label>
+      <input type="text" id="titleInput" value="Casa Colinas de Santander" placeholder="Título do imóvel">
+    </div>
+
+    <div class="form-group">
+      <label>Endereço</label>
+      <input type="text" id="addressInput" value="Rua Eliseu Teixeira de Camargo, 1077, Casa 77 Gramado Campinas-SP" placeholder="Endereço completo">
+    </div>
+
+    <div class="form-group">
+      <label>Área Construída (m²)</label>
+      <input type="number" id="buildingAreaInput" value="849" placeholder="0">
+    </div>
+
+    <div class="form-group">
+      <label>Área de Terreno (m²)</label>
+      <input type="number" id="landAreaInput" value="1475" placeholder="0">
+    </div>
+
+    <div class="form-group">
+      <label>Valor (R$)</label>
+      <input type="number" id="priceInput" value="8600000" placeholder="0">
+    </div>
+
+    <div class="form-group">
+      <label>Descrição/Análise</label>
+      <textarea id="descriptionInput" placeholder="Cole aqui o texto de análise comparativa...">Após análise comparativa dos valores praticados no condomínio, constatamos que o presente imóvel apresenta características diferenciadas e superiores à média, destacando-se pela localização estratégica dentro do empreendimento, com fácil acesso à portaria e às áreas de lazer, além das dimensões e do excelente aproveitamento do terreno, elevado padrão construtivo, robustez estrutural e alto nível de segurança.
+
+Foram considerados, ainda, imóveis recentemente negociados no condomínio, como a transação realizada em dezembro de 2025 no valor de R$ 4.700.000,00, referente a um imóvel com 450 m² de área construída. Contudo, não foi possível estabelecer uma comparação direta, uma vez que se trata de unidade com metragem significativamente inferior, padrão de acabamento distinto e características construtivas menos qualificadas.
+
+Diante desse contexto, chegou-se ao valor de R$ 10.200,00 (dez mil e duzentos reais) por metro quadrado. Ressalta-se que, como em qualquer amostragem de mercado, existem variações; entretanto, os diferenciais mais relevantes, notadamente a posição estratégica, a privacidade e o elevado nível de acabamento, sustentam e reforçam o valor atribuído, evidenciando a singularidade deste imóvel no contexto do condomínio.</textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Finalidade</label>
+      <div class="checkbox-group">
+        <div class="checkbox-item">
+          <input type="checkbox" id="typeVenda" checked>
+          <label for="typeVenda">Venda</label>
+        </div>
+        <div class="checkbox-item">
+          <input type="checkbox" id="typeAluguel">
+          <label for="typeAluguel">Aluguel</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Corretor (Nome)</label>
+      <input type="text" id="brokerNameInput" value="Ricardo Pinheiro" placeholder="Nome do corretor">
+    </div>
+
+    <div class="form-group">
+      <label>CRECI</label>
+      <input type="text" id="creciInput" value="144163 F" placeholder="Número da inscrição CRECI">
+    </div>
+
+    <div class="btn-group">
+      <button class="btn-primary" onclick="downloadPDF()">⬇️ Download PDF</button>
+      <button class="btn-secondary" onclick="window.print()">🖨️ Imprimir</button>
+    </div>
+  </div>
+
+  <!-- VISUALIZAÇÃO A4 -->
+  <div class="preview-wrapper">
+    <div class="document-a4">
+      <!-- PÁGINA 1 -->
+      <div class="doc-page-1">
+        <div class="doc-hero-image" id="heroImage" style="background-image: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 800 600%22%3E%3Crect fill=%22%23ccc%22 width=%22800%22 height=%22600%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 font-size=%2244%22 text-anchor=%22middle%22 dominant-baseline=%22middle%22 fill=%22%23999%22%3ESelecione uma imagem%3C/text%3E%3C/svg%3E');"></div>
+        <div class="doc-hero-content">
+          <div>
+            <div class="doc-title-group">
+              <h3>Casa</h3>
+              <h1 id="docTitle">Colinas de Santander</h1>
+            </div>
+            <div class="doc-type-badge">
+              <div class="doc-badge" id="badgeVenda">
+                <span>✓</span> VENDA
+              </div>
+              <div class="doc-badge" id="badgeAluguel">
+                ALUGUEL
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="doc-logo">imovit</div>
+      </div>
+
+      <!-- PÁGINA 2 -->
+      <div class="doc-page-2">
+        <div class="doc-header">
+          <h2>informações</h2>
+        </div>
+
+        <div class="doc-info-row">
+          <div>
+            <div class="doc-info-block">
+              <div class="doc-info-label">Endereço do Imóvel</div>
+              <div class="doc-info-value" id="docAddress">Rua Eliseu Teixeira de Camargo, 1077, Casa 77 Gramado Campinas-SP</div>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            <div class="doc-info-block">
+              <div class="doc-info-label">Construção</div>
+              <div class="doc-info-value" id="docBuildingArea">849 m²</div>
+            </div>
+            <div class="doc-info-block">
+              <div class="doc-info-label">Terreno</div>
+              <div class="doc-info-value" id="docLandArea">1475 m²</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="doc-info-block" style="margin-bottom: 24px;">
+          <div class="doc-info-label">Valor</div>
+          <div class="doc-price" id="docPrice">R$ 8.600.000,00</div>
+        </div>
+
+        <div class="doc-content" id="docContent">
+          <p>Após análise comparativa dos valores praticados no condomínio, constatamos que o presente imóvel apresenta características diferenciadas e superiores à média, destacando-se pela localização estratégica dentro do empreendimento, com fácil acesso à portaria e às áreas de lazer, além das dimensões e do excelente aproveitamento do terreno, elevado padrão construtivo, robustez estrutural e alto nível de segurança.</p>
+
+          <p>Foram considerados, ainda, imóveis recentemente negociados no condomínio, como a transação realizada em dezembro de 2025 no valor de R$ 4.700.000,00, referente a um imóvel com 450 m² de área construída. Contudo, não foi possível estabelecer uma comparação direta, uma vez que se trata de unidade com metragem significativamente inferior, padrão de acabamento distinto e características construtivas menos qualificadas.</p>
+
+          <p>Diante desse contexto, chegou-se ao valor de R$ 10.200,00 (dez mil e duzentos reais) por metro quadrado. Ressalta-se que, como em qualquer amostragem de mercado, existem variações; entretanto, os diferenciais mais relevantes, notadamente a posição estratégica, a privacidade e o elevado nível de acabamento, sustentam e reforçam o valor atribuído, evidenciando a singularidade deste imóvel no contexto do condomínio.</p>
+        </div>
+
+        <div class="doc-footer">
+          <div class="doc-footer-date" id="docDate">Campinas, 02 de fevereiro de 2026</div>
+          <div class="doc-footer-signature" id="docBrokerName">Ricardo Pinheiro</div>
+          <div class="doc-footer-title">CRECI <span id="docCreci">144163 F</span></div>
+          <div class="doc-footer-title">Corretor de Imóveis Associado Imovit</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Atualizar imagem
+  document.getElementById('fotoInput').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('heroImage').style.backgroundImage = `url('${ev.target.result}')`;
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // Atualizar título
+  document.getElementById('titleInput').addEventListener('input', (e) => {
+    document.getElementById('docTitle').textContent = e.target.value;
+  });
+
+  // Atualizar endereço
+  document.getElementById('addressInput').addEventListener('input', (e) => {
+    document.getElementById('docAddress').textContent = e.target.value;
+  });
+
+  // Atualizar área construída
+  document.getElementById('buildingAreaInput').addEventListener('input', (e) => {
+    document.getElementById('docBuildingArea').textContent = (e.target.value || '0') + ' m²';
+  });
+
+  // Atualizar área de terreno
+  document.getElementById('landAreaInput').addEventListener('input', (e) => {
+    document.getElementById('docLandArea').textContent = (e.target.value || '0') + ' m²';
+  });
+
+  // Atualizar preço
+  document.getElementById('priceInput').addEventListener('input', (e) => {
+    const value = parseInt(e.target.value) || 0;
+    const formatted = new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL'
+    }).format(value);
+    document.getElementById('docPrice').textContent = formatted;
+  });
+
+  // Atualizar descrição
+  document.getElementById('descriptionInput').addEventListener('input', (e) => {
+    const paragraphs = e.target.value
+      .split('\n\n')
+      .filter(p => p.trim())
+      .map(p => `<p>${p.trim()}</p>`)
+      .join('');
+    document.getElementById('docContent').innerHTML = paragraphs;
+  });
+
+  // Atualizar tipo (venda/aluguel)
+  document.getElementById('typeVenda').addEventListener('change', (e) => {
+    document.getElementById('badgeVenda').classList.toggle('active', e.target.checked);
+  });
+
+  document.getElementById('typeAluguel').addEventListener('change', (e) => {
+    document.getElementById('badgeAluguel').classList.toggle('active', e.target.checked);
+  });
+
+  // Atualizar nome do corretor
+  document.getElementById('brokerNameInput').addEventListener('input', (e) => {
+    document.getElementById('docBrokerName').textContent = e.target.value || 'Nome do Corretor';
+  });
+
+  // Atualizar CRECI
+  document.getElementById('creciInput').addEventListener('input', (e) => {
+    document.getElementById('docCreci').textContent = e.target.value || 'CRECI';
+  });
+
+  // Atualizar data
+  function updateDate() {
+    const today = new Date();
+    const formatted = today.toLocaleDateString('pt-BR', {
+      year: 'numeric',
+      month: 'long',
+      day: '2-digit'
+    });
+    document.getElementById('docDate').textContent = `Campinas, ${formatted}`;
+  }
+  updateDate();
+
+  // Ativar badge de venda por padrão
+  document.getElementById('badgeVenda').classList.add('active');
+
+  // Função de download PDF
+  function downloadPDF() {
+    const element = document.querySelector('.document-a4');
+    const title = document.getElementById('titleInput').value || 'Avaliacao_Imovel';
+    
+    // Remove espaços e caracteres especiais do nome do arquivo
+    const fileName = `Avaliacao_${title.replace(/\s+/g, '_').replace(/[^\w-]/g, '')}_${new Date().toLocaleDateString('pt-BR').replace(/\//g, '')}.pdf`;
+    
+    const opt = {
+      margin: 0,
+      filename: fileName,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true, allowTaint: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+      pagebreak: { mode: ['avoid-all'] }
+    };
+    
+    // Criar cópia do elemento para não afetar a visualização
+    const clone = element.cloneNode(true);
+    
+    html2pdf().set(opt).from(clone).save();
+  }
+</script>
+
+</body>
+</html>
